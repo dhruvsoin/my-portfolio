@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Github, ExternalLink, Calendar, Star } from "lucide-react";
-import { getAllProjects, getProjectById } from "@/lib/supabase/queries";
+import { getProjects, getProject as getProjectById, getReadme } from "@/lib/github";
 import Badge from "@/components/ui/Badge";
 import { formatDate } from "@/utils/formatDate";
 
-export const revalidate = 3600;
+export const revalidate = 300;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
     try {
-        const projects = await getAllProjects();
+        const projects = await getProjects();
         return projects.map((p) => ({ id: p.id }));
     } catch {
         // Supabase env vars not set at build time — pages will be rendered on demand
@@ -41,6 +42,7 @@ export default async function ProjectDetailPage({
     const project = await getProjectById(id);
     if (!project) notFound();
 
+    const readme = await getReadme(id);
     const { title, description, tech_stack, github_link, demo_link, featured, created_at } =
         project;
 
@@ -80,6 +82,18 @@ export default async function ProjectDetailPage({
                     {description}
                 </p>
             </div>
+
+            {/* README */}
+            {readme && (
+                <div className="mb-10">
+                    <p className="text-xs font-mono text-muted tracking-widest uppercase mb-4">
+                        README
+                    </p>
+                    <pre className="p-6 border border-border/50 bg-surface text-sm text-muted font-mono whitespace-pre-wrap break-words max-h-[480px] overflow-auto">
+                        {readme.slice(0, 4000)}
+                    </pre>
+                </div>
+            )}
 
             {/* Tech stack */}
             {tech_stack && tech_stack.length > 0 && (

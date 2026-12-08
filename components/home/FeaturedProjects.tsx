@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getFeaturedProjects } from "@/lib/supabase/queries";
+import { getFeaturedGitHubProjects } from "@/lib/github";
 import ProjectCard from "@/components/projects/ProjectCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import AnimatedWrapper from "@/components/ui/AnimatedWrapper";
 
 export default async function FeaturedProjects() {
-    const projects = await getFeaturedProjects();
+    const projects = await getFeaturedGitHubProjects(3);
 
     if (!projects || projects.length === 0) {
         return null; // Nothing to show yet

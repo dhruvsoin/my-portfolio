@@ -1,55 +1,8 @@
 import { createServerClient } from "./server";
 import type {
-    Project,
     Achievement,
     Experience,
 } from "@/utils/types";
-
-// ─── Projects ────────────────────────────────────────────────────────────────
-
-export async function getFeaturedProjects(): Promise<Project[]> {
-    const supabase = createServerClient();
-    const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("featured", true)
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        console.error("[Supabase] getFeaturedProjects:", error.message);
-        return [];
-    }
-    return data ?? [];
-}
-
-export async function getAllProjects(): Promise<Project[]> {
-    const supabase = createServerClient();
-    const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        console.error("[Supabase] getAllProjects:", error.message);
-        return [];
-    }
-    return data ?? [];
-}
-
-export async function getProjectById(id: string): Promise<Project | null> {
-    const supabase = createServerClient();
-    const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-    if (error) {
-        console.error("[Supabase] getProjectById:", error.message);
-        return null;
-    }
-    return data;
-}
 
 // ─── Achievements ─────────────────────────────────────────────────────────────
 

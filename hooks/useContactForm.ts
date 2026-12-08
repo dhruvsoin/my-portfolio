@@ -6,6 +6,7 @@ interface FormState {
     name: string;
     email: string;
     message: string;
+    website: string; // honeypot
 }
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -15,6 +16,7 @@ export function useContactForm() {
         name: "",
         email: "",
         message: "",
+        website: "",
     });
     const [status, setStatus] = useState<Status>("idle");
     const [errorMessage, setErrorMessage] = useState<string>("");
@@ -43,7 +45,7 @@ export function useContactForm() {
             }
 
             setStatus("success");
-            setForm({ name: "", email: "", message: "" });
+            setForm({ name: "", email: "", message: "", website: "" });
         } catch (err) {
             setStatus("error");
             setErrorMessage(err instanceof Error ? err.message : "Unknown error");

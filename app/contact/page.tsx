@@ -13,7 +13,7 @@ type Status = "idle" | "loading" | "success" | "error";
 
 export default function ContactPage() {
     const [status, setStatus] = useState<Status>("idle");
-    const [form, setForm] = useState({ name: "", email: "", message: "" });
+    const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -32,7 +32,7 @@ export default function ContactPage() {
 
             if (res.ok) {
                 setStatus("success");
-                setForm({ name: "", email: "", message: "" });
+                setForm({ name: "", email: "", message: "", website: "" });
             } else {
                 setStatus("error");
             }
@@ -89,6 +89,16 @@ export default function ContactPage() {
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-5">
+                            <input
+                                type="text"
+                                name="website"
+                                value={form.website}
+                                onChange={handleChange}
+                                tabIndex={-1}
+                                autoComplete="off"
+                                aria-hidden="true"
+                                className="hidden"
+                            />
                             {/* Name */}
                             <div>
                                 <label htmlFor="contact-name" className="block text-xs font-mono text-muted tracking-widest uppercase mb-2">

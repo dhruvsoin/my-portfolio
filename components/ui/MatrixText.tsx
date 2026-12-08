@@ -20,11 +20,10 @@ export default function MatrixText({ text, delay = 0, className = "", style }: M
   useEffect(() => {
     let iteration = 0;
     let interval: NodeJS.Timeout;
-    let timeout: NodeJS.Timeout;
 
-    timeout = setTimeout(() => {
+    const t = setTimeout(() => {
       interval = setInterval(() => {
-        setDisplayText((prev) => {
+        setDisplayText(() => {
           return text
             .split("")
             .map((char, index) => {
@@ -46,7 +45,7 @@ export default function MatrixText({ text, delay = 0, className = "", style }: M
     }, delay * 1000);
 
     return () => {
-      clearTimeout(timeout);
+      clearTimeout(t);
       clearInterval(interval);
     };
   }, [text, delay]);

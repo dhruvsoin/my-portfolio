@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getGitHubStats } from "@/lib/github";
+import { getProjects } from "@/lib/github";
 import ProjectCard from "@/components/projects/ProjectCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import AnimatedWrapper from "@/components/ui/AnimatedWrapper";
@@ -12,32 +12,7 @@ export const metadata: Metadata = {
 export const revalidate = 30; // Fast sync with GitHub
 
 export default async function ProjectsPage() {
-    const stats = await getGitHubStats();
-    
-    // Map GitHub repos to the Project interface expected by the UI
-    const projects = stats.repos.map((repo) => {
-        // Construct tech stack from topics and main language
-        const techStack = [...repo.topics];
-        if (repo.language && !techStack.includes(repo.language.toLowerCase())) {
-            techStack.unshift(repo.language);
-        }
-
-        return {
-            id: repo.name,
-            title: repo.name.replace(/-/g, " "), // Format repo-name to "repo name"
-            description: repo.description || "No description provided.",
-            tech_stack: techStack.slice(0, 5), // Limit to 5 tags for UI cleanliness
-            github_link: repo.html_url,
-            demo_link: repo.homepage,
-            // Feature repos that have stars or a live demo, and are relatively recent
-            featured: repo.stargazers_count > 0 || !!repo.homepage, 
-            created_at: repo.pushed_at || new Date().toISOString(),
-            stargazers_count: repo.stargazers_count
-        };
-    });
-
-    // Sort projects by recent activity
-    projects.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    const projects = await getProjects();
 
     const featured = projects.filter((p) => p.featured);
     const others = projects.filter((p) => !p.featured);
@@ -70,7 +45,7 @@ export default async function ProjectsPage() {
                             </div>
                             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
                                 {featured.map((project, i) => (
-                                    <ProjectCard key={project.id} project={project as any} index={i} />
+                                    <ProjectCard key={project.id} project={project} index={i} />
                                 ))}
                             </div>
                         </AnimatedWrapper>
@@ -90,7 +65,7 @@ export default async function ProjectsPage() {
                                 </div>
                                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                                     {others.map((project, i) => (
-                                        <ProjectCard key={project.id} project={project as any} index={i} />
+                                        <ProjectCard key={project.id} project={project} index={i} />
                                     ))}
                                 </div>
                             </AnimatedWrapper>
