@@ -2,21 +2,26 @@
 
 # Dhruv Soin — Portfolio
 
-**Personal portfolio built with Next.js, Supabase, and Framer Motion.**
+**A dark, neo-brutalist developer portfolio. Projects sync live from GitHub; achievements and experience live in Supabase.**
 
 [![Live Site](https://img.shields.io/badge/Live%20Site-dhruvsoin.vercel.app-e5b567?style=for-the-badge&logo=vercel&logoColor=black)](https://dhruvsoin.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3fcf8e?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
-[![CI](https://github.com/dhruvsoin/dhruv-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruvsoin/dhruv-portfolio/actions/workflows/ci.yml)
+[![CI](https://github.com/dhruvsoin/my-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruvsoin/my-portfolio/actions/workflows/ci.yml)
 
 </div>
 
 ---
 
-## Overview
+## Highlights
 
-A dark, neo-brutalist portfolio showcasing AI & Data Science projects, achievements, and work experience. Content is dynamic — achievements and experience are managed via Supabase, while projects are auto-synced directly from GitHub. Everything uses ISR (Incremental Static Regeneration), so the live site stays up-to-date without a redeploy.
+- **Zero-maintenance projects** — every public, non-fork repo on GitHub becomes a project card automatically. Descriptions come from the repo; if empty, the first paragraph of the README is used.
+- **Project detail pages** with the repo's README, tech stack (language + topics), stars, and links to code / live demo.
+- **Database-driven content** — achievements and work experience are edited in Supabase, no redeploy needed.
+- **ISR everywhere** — pages revalidate in the background (30 s – 1 h), so the site stays fresh while remaining static-fast.
+- **Hardened contact form** — server-side validation, HTML escaping, per-IP rate limiting, honeypot spam trap, delivery via Resend.
+- **Polished UI** — scroll-triggered animations, magnetic buttons, glow cards, responsive sidebar/hamburger navigation.
 
 ---
 
@@ -24,29 +29,30 @@ A dark, neo-brutalist portfolio showcasing AI & Data Science projects, achieveme
 
 | Layer | Technology |
 |---|---|
-| **Framework** | Next.js 16 — App Router, React 19 |
-| **Styling** | Tailwind CSS v4 + custom CSS design tokens |
-| **Animations** | Framer Motion v12 |
-| **Database** | Supabase (PostgreSQL) — Achievements & Experience |
-| **Projects** | Auto-synced via GitHub REST API |
-| **Email** | Resend API |
-| **GitHub Stats** | Octokit REST |
-| **Deployment** | Vercel |
-| **CI/CD** | GitHub Actions (lint → type-check → build) |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS v4 + CSS design tokens |
+| Animation | Framer Motion 12 |
+| Database | Supabase (PostgreSQL) — achievements & experience |
+| Projects & stats | GitHub REST API via Octokit |
+| Email | Resend |
+| Hosting / CI | Vercel · GitHub Actions (lint → type-check → build) |
 
 ---
 
 ## Pages
 
-| Route | Description |
-|---|---|
-| `/` | Home — hero, about preview, featured projects, recent achievements |
-| `/about` | Full bio, skills matrix, GitHub activity |
-| `/projects` | All projects (featured + others) |
-| `/projects/[id]` | Individual project detail |
-| `/achievements` | Awards, hackathons, milestones — grouped by category |
-| `/experience` | Work history timeline |
-| `/contact` | Contact form + social links |
+| Route | Description | Data source | Revalidate |
+|---|---|---|---|
+| `/` | Hero, about preview, featured projects, recent achievements, contact CTA | GitHub + Supabase | 60 s |
+| `/about` | Bio, skills, GitHub activity | GitHub | 30 s |
+| `/projects` | All repos, featured first | GitHub | 30 s |
+| `/projects/[id]` | Project detail + README | GitHub | 5 min |
+| `/achievements` | Awards, hackathons, milestones by category | Supabase | 60 s |
+| `/experience` | Work history timeline | Supabase | 1 h |
+| `/contact` | Contact form + social links | — | static |
+| `POST /api/contact` | Form handler (Resend) | — | dynamic |
+
+**How a repo becomes "featured":** it has at least one star or a homepage URL. The home page shows the top 3 featured repos (or the 3 most recent if none qualify). Forks, archived repos, and the profile repo are excluded.
 
 ---
 
@@ -54,90 +60,87 @@ A dark, neo-brutalist portfolio showcasing AI & Data Science projects, achieveme
 
 ```
 dhruv-portfolio/
-├── app/                    # Next.js App Router pages & API routes
-│   ├── page.tsx            # Home
-│   ├── about/              # About page
-│   ├── projects/           # Projects list + [id] detail
-│   ├── achievements/       # Achievements page
-│   ├── experience/         # Experience timeline
-│   ├── contact/            # Contact form
-│   └── api/contact/        # Contact API route (Resend)
+├── app/                  # Routes (App Router) + api/contact
 ├── components/
-│   ├── layout/             # Navbar, Footer
-│   ├── home/               # Hero, AboutPreview, FeaturedProjects, RecentAchievements
-│   ├── projects/           # ProjectCard
-│   ├── achievements/       # AchievementCard
-│   ├── github/             # GitHubStats
-│   └── ui/                 # Badge, SectionHeader, AnimatedWrapper
+│   ├── layout/           # Navbar, Footer
+│   ├── home/             # Hero, AboutPreview, FeaturedProjects, RecentAchievements
+│   ├── projects/         # ProjectCard
+│   ├── achievements/     # AchievementCard
+│   ├── github/           # GitHubStats
+│   └── ui/               # Badge, GlowCard, MagneticButton, AnimatedWrapper, ...
 ├── lib/
-│   ├── supabase/           # Client, server, and all DB queries
-│   └── github.ts           # GitHub API helper
-├── utils/                  # TypeScript types, cn(), formatDate()
-└── public/                 # Static assets (resume.pdf, icons)
+│   ├── github.ts         # Octokit client, repo → project mapping, README fetching
+│   └── supabase/         # Clients + achievements/experience queries
+├── supabase/             # schema.sql + seed_experience.sql
+├── utils/                # Shared types, cn(), formatDate()
+└── public/               # resume.pdf, static assets
 ```
 
 ---
 
 ## Getting Started
 
+**Requirements:** Node.js 20+ (CI uses 24), a Supabase project, optionally a GitHub token and Resend key.
+
 ```bash
-# 1. Clone the repo
-git clone https://github.com/dhruvsoin/dhruv-portfolio.git
-cd dhruv-portfolio
-
-# 2. Install dependencies
+git clone https://github.com/dhruvsoin/my-portfolio.git
+cd my-portfolio
 npm install
-
-# 3. Set up environment variables
-cp .env.example .env.local
-# Fill in your values — see table below
-
-# 4. Start the dev server
-npm run dev
+cp .env.example .env.local   # then fill in values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+### Database setup
+
+1. Open your Supabase project → **SQL Editor**.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) to create the tables and read-only public policies.
+3. Optionally run [`supabase/seed_experience.sql`](supabase/seed_experience.sql) for sample data.
+
+### Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Public anon key (read-only via RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | no | Server-only admin key — never expose to the browser |
+| `GITHUB_TOKEN` | recommended | Raises GitHub rate limit from 60 to 5,000 req/hr (scope: `public_repo` read) |
+| `RESEND_API_KEY` | for contact form | Without it the form returns a "temporarily unavailable" error |
+| `CONTACT_TO_EMAIL` | no | Inbox that receives messages (defaults to the owner's address) |
+
+> **GitHub Actions:** store the GitHub token as the secret `GH_API_TOKEN` (the name `GITHUB_TOKEN` is reserved); the workflow maps it automatically.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type-check |
 
 ---
 
-## Environment Variables
+## Customising
 
-Copy `.env.example` → `.env.local` and fill in:
-
-| Variable | Description | Where to get it |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Supabase → Project Settings → API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key | Supabase → Project Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side admin key | Supabase → Project Settings → API |
-| `GITHUB_TOKEN` | GitHub Personal Access Token | GitHub → Settings → Developer settings → PAT (scope: `read:public_repo`) |
-| `RESEND_API_KEY` | Email API key for contact form | [resend.com](https://resend.com) → API Keys |
-
-> **For GitHub Actions CI:** Add the same values as repository secrets. Use `GH_API_TOKEN` for the GitHub token (since `GITHUB_TOKEN` is reserved by Actions) — the workflow maps it automatically.
+- **Your GitHub username:** change `GITHUB_USERNAME` in [`lib/github.ts`](lib/github.ts).
+- **Feature rules:** edit `repoToProject` in the same file.
+- **Colours:** design tokens live in [`app/globals.css`](app/globals.css) (background `#111111`, accent `#e5b567`).
+- **Achievements / experience:** add rows in Supabase — the site picks them up on the next revalidation.
 
 ---
 
 ## Deployment
 
-Deployed on **Vercel** with automatic deploys on every push to `main`.
+Deployed on **Vercel**; every push to `main` triggers a deploy.
 
-1. Import the repo at [vercel.com/new](https://vercel.com/new)
-2. Add all environment variables in the Vercel dashboard
-3. Push to `main` — Vercel handles the rest
+1. Import the repo at [vercel.com/new](https://vercel.com/new).
+2. Add the environment variables above.
+3. Push to `main`.
 
-CI runs on every push and pull request via `.github/workflows/ci.yml`:
+CI (`.github/workflows/ci.yml`) runs on pushes and PRs: **ESLint → `tsc --noEmit` → `next build`**.
 
-```
-Lint (ESLint) → Type-check (tsc) → Build (Next.js)
-```
-
----
-
-## Design
-
-- **Dark neo-brutalist** aesthetic — `#111111` background, `#e5b567` champagne gold accent
-- Offset box shadows, heavy borders, subtle noise texture overlay
-- Scroll-triggered animations via `AnimatedWrapper` (Framer Motion)
-- Fully responsive — sidebar nav on desktop, hamburger menu on mobile
+> **Email note:** the contact form currently sends from Resend's `onboarding@resend.dev` test sender. For reliable delivery, verify your own domain in Resend and update the `from` address in `app/api/contact/route.ts`.
 
 ---
 
